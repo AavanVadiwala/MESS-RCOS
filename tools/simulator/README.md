@@ -49,3 +49,22 @@ on the Linux drive (`~/`): writing to `/mnt/c` from WSL is about 2.5× slower.
 | Server outage | `--nodes 6`, then `docker compose stop web` for a while | Backlog uploads after `docker compose start web` |
 
 Results so far are in [`docs/testing.md`](../../docs/testing.md).
+
+## What it does
+
+- **Mimics the exact serial format** from `firmware/components/mess_serial_conn/mess_serial_conn.c`,
+  with the status values used on `feature/read_sensor_data` (`ESP_OK`, `warming_up`,
+  `sensor_not_installed`):
+
+  ```
+  MESS_READING {"mac":"24:6f:28:00:00:01","sensor":0,"time_us":"5123456","session":"998877","sequence":42,"reading":"sensor=bme280 status=ESP_OK C=22.4 Pa=101325 %RH=41.2","via":null,"hops":null,"rssi":null}
+  ```
+
+- **Believable readings.** Each node gets its own slightly different room:
+  - BME280: temperature and humidity follow a daily cycle; pressure is in Pa, like the firmware.
+  - BH1750: lights switch on and off in ~10-minute blocks (~5 lux off, 250–500 lux on).
+  - SGP30: eCO₂ and TVOC rise while the lights are on (people in the room) and air out
+    when they're off. It reports `warming_up` for each node's first 15 seconds.
+- **Node identity.** MACs are `24:6f:28:00:00:01`, `…:02`, and so on. Each boot gets a new
+  session ID, and sequence numbers count up, so gaps show lost readings.
+
