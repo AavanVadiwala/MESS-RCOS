@@ -1,3 +1,5 @@
+// Driver for the BME280 sensor, reporting temperature, humidity and pressure over I2C.
+
 #include <stdio.h>
 #include <stdint.h>
 #include "freertos/FreeRTOS.h"
@@ -50,12 +52,14 @@ static int32_t t_fine;
 static i2c_master_bus_handle_t bus_handle;
 static i2c_master_dev_handle_t sensor_handle;
 
+// Reads len bytes starting at register reg.
 static esp_err_t bme280_read_reg(i2c_master_dev_handle_t dev, uint8_t reg,
                              uint8_t *buf, size_t len)
 {
     return i2c_master_transmit_receive(dev, &reg, 1, buf, len, I2C_TIMEOUT_MS);
 }
 
+// Writes one byte to register reg.
 static esp_err_t bme280_write_reg(i2c_master_dev_handle_t dev, uint8_t reg,
                               uint8_t value)
 {
@@ -63,6 +67,7 @@ static esp_err_t bme280_write_reg(i2c_master_dev_handle_t dev, uint8_t reg,
     return i2c_master_transmit(dev, buf, sizeof(buf), I2C_TIMEOUT_MS);
 }
 
+// Loads the sensor's factory calibration coefficients into calib.
 static esp_err_t bme280_read_calibration(i2c_master_dev_handle_t dev)
 {
     uint8_t a[26];
@@ -148,6 +153,7 @@ static uint32_t compensate_humidity(int32_t adc_H)
     return (uint32_t)(v >> 12);
 }
 
+// Finds the BME280 on the shared I2C bus, resets it, loads calibration and starts continuous measuring.
 esp_err_t bme280_init(void)
 {
     if (sensor_handle) return ESP_OK;
@@ -202,6 +208,7 @@ fail:
     return err;
 }
 
+// Reads the latest raw data and returns temperature (°C), humidity (%RH) and pressure (hPa).
 esp_err_t bme280_read(sensor_reading_t *reading)
 {
     if (!reading) return ESP_ERR_INVALID_ARG;
