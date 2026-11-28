@@ -1,6 +1,9 @@
+// Encodes, decodes and caches MESS mesh records so readings can be relayed between nodes without duplicates.
+
 #include "mess_mesh.h"
 #include <string.h>
 
+// Checks that a record's fields are within allowed limits and its text is printable ASCII.
 static bool valid(const mess_mesh_record_t *r)
 {
     if (!r || r->type > MESS_MESH_READING || !r->session ||
@@ -16,10 +19,12 @@ static bool valid(const mess_mesh_record_t *r)
     return true;
 }
 
+// Writes value into p as a little-endian integer of the given byte width.
 static void put(uint8_t *p, uint64_t value, unsigned bytes)
 {
     for (unsigned i = 0; i < bytes; ++i) p[i] = (uint8_t)(value >> (8 * i));
 }
+// Reads a little-endian integer of the given byte width from p.
 static uint64_t get(const uint8_t *p, unsigned bytes)
 {
     uint64_t value = 0;
@@ -27,6 +32,7 @@ static uint64_t get(const uint8_t *p, unsigned bytes)
     return value;
 }
 
+// Serializes a record into a frame and returns its size, or 0 if the record is invalid or doesn't fit.
 size_t mess_mesh_encode(const mess_mesh_record_t *r, uint8_t *frame, size_t capacity)
 {
     if (!valid(r) || !frame || capacity < MESS_MESH_HEADER_SIZE + r->length) return 0;
@@ -41,6 +47,7 @@ size_t mess_mesh_encode(const mess_mesh_record_t *r, uint8_t *frame, size_t capa
     return MESS_MESH_HEADER_SIZE + r->length;
 }
 
+// Parses a received frame into a record and returns true only if it is well-formed and valid.
 bool mess_mesh_decode(const uint8_t *frame, size_t length, mess_mesh_record_t *r)
 {
     if (!frame || !r || length < MESS_MESH_HEADER_SIZE || length > MESS_MESH_MAX_FRAME ||
@@ -55,6 +62,7 @@ bool mess_mesh_decode(const uint8_t *frame, size_t length, mess_mesh_record_t *r
     return valid(r);
 }
 
+// Stores a new reading in the cache to forward after delay ms, ignoring stale, duplicate or old-session readings.
 mess_mesh_result_t mess_mesh_accept(mess_mesh_cache_t *cache,
     const mess_mesh_record_t *r, uint64_t now, uint32_t delay)
 {
@@ -117,6 +125,7 @@ mess_mesh_result_t mess_mesh_accept(mess_mesh_cache_t *cache,
     return MESS_MESH_ACCEPTED;
 }
 
+// Returns the next cached reading that is due to be forwarded, with its age and hop count updated.
 bool mess_mesh_next(mess_mesh_cache_t *cache, uint64_t now,
     const uint8_t own_mac[6], mess_mesh_record_t *record)
 {
