@@ -18,3 +18,9 @@ TableSGP.jsx
 
 # Conclusions
 
+# Future Plans
+
+- Add a prediction feature to the app, using enough data, it would attempt to predict the environment in the building in the coming days.
+- Add more detailed statistics, i.e what is the average temperature, mean, median, mode, etc.
+- Add a feature that would give you probabilities of certain things happening based off of the data, i.e what is the probability that the temperature in a certain building is greater than a certain degree at any time
+- Be able to seperate outliers from the data (?), for example, measuring the light of a building and removing any datapoints that may have been caused by human intervention.
