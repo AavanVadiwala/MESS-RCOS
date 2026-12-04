@@ -1,0 +1,20 @@
+# Components 
+
+Contains the code to display the charts and some graphs of the sensor data. 
+
+# Files
+
+SensorTable.jsx
+- 
+
+TableBH.jsx
+-
+
+TableBME.jsx
+-
+
+TableSGP.jsx
+-
+
+# Conclusions
+
