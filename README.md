@@ -1,50 +1,44 @@
 # MESS
 
-ESP32 firmware that discovers nearby compatible boards and shares the latest
-sensor readings through an ESP-WIFI-MESH network configured for Long Range.
+MESS is an environmental monitoring system that collects readings from ESP32
+boards placed in different locations. The boards send measurements over an
+ESP-WIFI-MESH network configured for Long Range. One ESP32 acts as the collector,
+combining its own readings with those from the other boards and streaming them
+over USB to a Windows computer or Raspberry Pi. Each record carries the source
+board's MAC address so measurements can be traced to the device that took them.
 
-## Folder structure
+## From sensors to dashboard
 
-```text
-MESS/
-  firmware/
-    builds/           Generated firmware and build files
-    components/       Sensor drivers, shared types, radio and mesh logic
-    main/             Application startup and one-second sensor loop
-    CMakeLists.txt    Project configuration
-    sdkconfig         ESP-IDF settings
-    sdkconfig.defaults
-  software/               
-    web/   data viewer web application 
-    db/     postgresql database
-    dockerfile.YAML docker file to start everything for the server
-    README.md How to use 
-  LICENSE
-  README.md
-  build_and_flash.ps1
-```
+| Sensor | Measurements |
+| --- | --- |
+| BME280 | Temperature (°C), pressure (Pa), and relative humidity (%RH) |
+| SGP30 | CO₂-equivalent (ppm) and total volatile organic compounds (ppb) |
+| BH1750 | Illuminance (lux) |
 
-Hidden Git files remain for version control. There is no records or tests folder.
+Each ESP32 polls its sensors once per second. The [Python collector](server/README.md)
+archives the serial records in SQLite, including missing-sensor, warm-up, and
+error statuses. It uploads complete measurements to the API and retries pending
+uploads when the API is available. [Docker Compose](software/docker-compose.yml)
+runs the API, PostgreSQL, and the dashboards. React displays sensor tables on
+port 3000, and R Shiny displays graphs on port 3838.
 
-## What each part does
+## Set up a deployment
 
-| Part | What it does |
-|---|---|
-| `main/app_main.c` | Starts the mesh, initializes the sensors, and queues their readings or errors once per second. |
-| `components/bme280` | Reads temperature, pressure, and humidity over I2C0 on GPIO 21/22 and publishes the live values once per second. |
-| `components/sgp30` | Reads CO2-equivalent and TVOC over I2C0 on GPIO 21/22, initializes the air-quality algorithm, and publishes the live values once per second. |
-| `components/bh1750` | Reads illuminance in lux over I2C0 on GPIO 21/22 and publishes the live value once per second. |
-| `components/sensor_types` | Common result containing status, numeric values, and an optional field-test name. |
-| `components/mess_mesh` | Keeps the newest reading per original MAC and sensor, rejects duplicates and older readings, and limits forwarding. |
-| `components/mess_broadcast` | Starts the Wi-Fi mesh and forwards node readings to the collector, which prints them over serial. |
-| `build_and_flash.ps1` | Builds, flashes, and monitors firmware using `firmware/builds`. |
+1. Wire the sensors and [build and flash the firmware](#build-flash-and-monitor).
+2. Connect the boards over USB and follow the [Windows setup](server/README.md)
+   or [Raspberry Pi setup](server/raspberry%20pi/README.md) to assign collector
+   and node roles and start the server.
+3. Open port 3000 on the server for sensor tables or port 3838 for graphs.
 
-Paths for components and main are inside `firmware/`.
+## Repository layout
 
-Each node polls its own I2C sensors once per second and sends one record per
-sensor to the collector. The collector also polls its local sensors and prints
-local and remote records over serial, identified by their source MAC and sensor.
-
+| Path | Contents |
+| --- | --- |
+| [firmware/](firmware/) | ESP-IDF application, sensor drivers, and mesh transport |
+| [server/](server/) | USB serial collection, SQLite archive, and host setup |
+| [software/](software/) | API, database schema, dashboards, and Compose configuration |
+| [Schematics/](Schematics/) | Hardware schematics |
+| [docs/](docs/) | Project decisions, milestones, and references |
 
 ## Field testing and remaining work
 
