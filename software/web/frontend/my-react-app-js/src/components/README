@@ -1,20 +1,20 @@
 # Components 
 
-Contains the code to display the charts and some graphs of the sensor data. 
+This folder contains the code to display the charts and some graphs of the sensor data. 
 
 # Files
 
 SensorTable.jsx
-- 
+- A more dynamic version of TableBH, TableBME, and TableSGP. To render a table using SensorTable, you need a valid chip name and header names. In sensor table, it will attempt to fetch the data of the chip using the sensor name and header and render it. 
 
 TableBH.jsx
--
+- Used to display the data for light, this version is meant to be compatible for JSON files, currently not in use for the final table
 
 TableBME.jsx
--
+- Used to display the data for temperature, humidity, and pressure, this version is meant to be compatible for JSON files, currently not in use for the final table
 
 TableSGP.jsx
--
+- Used to display data for air quality, this version is meant to be compatible for JSON files, currently not in use for the final table
 
 # Conclusions
 
