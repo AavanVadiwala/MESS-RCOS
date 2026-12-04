@@ -49,7 +49,7 @@ def output_readings(cur, sensor):
 
 def main():
     with psycopg.connect(
-        host="127.0.0.1",
+        host=os.getenv("DB_HOST", "127.0.0.1"),
         port=5432,
         dbname=os.environ["POSTGRES_DB"],
         user=os.environ["POSTGRES_USER"],
