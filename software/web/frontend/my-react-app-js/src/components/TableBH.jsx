@@ -29,7 +29,7 @@ function GraphBH(){
   </div>);
 }
 
-// displays 2 seperate tables, one with the header and one with the actual data entries
+// DEPRECATED FUNCTION
 export default function BH(){
   return (
     <div>
