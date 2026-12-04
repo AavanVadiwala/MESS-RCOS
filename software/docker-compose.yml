@@ -1,13 +1,14 @@
 services:
   db:
     image: postgres:16-alpine
+    restart: unless-stopped
     env_file: ./web/.env
     volumes:
       - pgdata:/var/lib/postgresql/data
       # runs once, on first init of an empty data volume
       - ./db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
@@ -16,6 +17,7 @@ services:
 
   web:
     build: ./web
+    restart: unless-stopped
     env_file: ./web/.env
     environment:
       DB_HOST: db
@@ -27,6 +29,7 @@ services:
 
   shiny:
     build: ./web/R
+    restart: unless-stopped
     ports:
       - "3838:3838"
     volumes:
