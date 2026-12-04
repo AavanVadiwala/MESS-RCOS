@@ -8,13 +8,29 @@ SensorTable.jsx
 - 
 
 TableBH.jsx
--
+- 
+- Used to display the sensor data according to the BH1750 sensor
+- Displays the lux value, which is the amount visible of light hitting a certain area
+- currently contains obsolete code that is no longer used
+- used to also display a graph but that function may no longer exist
 
 TableBME.jsx
--
+- 
+- Used to diplay the information according to the BME280 sensor
+- displays the temperature reading in °C, which is the current tempurature of the room in degrees celcius
+- displays the humidity reading in %, which is the current humidity of the room in percentage
+- displays the pressure reading in hPa, which is the current pressure of air in the room in hectopascals a metric unit equal to 100 pascals
+- currently contains obsolete code that is no longer used
+- used to also display a graph but that function may no longer exist
 
 TableSGP.jsx
--
+- 
+- Used to display the sensor data according to the SGP30 sensor
+- displays the evo2 data in ppm which is measurement of the carbon dioxide in the air in parts per million
+- displays the tvoc data in ppb which is the measurement of the total voltile organic compounds in the air in parts per billion
+- currently contains obsolete code that is no longer used
+- used to also display a graph but that function may no longer exist
+
 
 # Conclusions
 
