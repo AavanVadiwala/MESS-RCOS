@@ -3,16 +3,18 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsi
 
 import SensorTable from "./SensorTable";
 
+// headers
 const COLUMNS = [
   { key: "eco2", label: "eCO2 (ppm)" },
   { key: "tvoc", label: "TVOC (ppb)" },
 ];
 
+// pass data into sensor data with headers and chip type
 function TableSGP() {
   return <SensorTable type="sgp30" columns={COLUMNS} />;
 }
 
-//display the graphs of the read in data
+// DEFUNCT FUNCTION
 function GraphSGP(){
   return (
   <div>
@@ -43,6 +45,7 @@ function GraphSGP(){
   </div>);
 }
 
+// DEFUNCT FUNCTION
 export default function SGP(){
   return (
     <div>

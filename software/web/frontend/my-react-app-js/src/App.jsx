@@ -2,6 +2,8 @@ import { useState } from "react";
 import "./App.css";
 import SensorTable from "./components/SensorTable";
 
+//Define data and add labels according to the different sensors
+//used to decide what sensor data to display
 const SENSORS = {
   bme: {
     title: "BME280",
@@ -37,6 +39,11 @@ const today = () => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 };
 
+//web_state tracks the current state of the website
+//render_limit sets the limit on how many rows are displayed, defaut 10
+//locEnabled sets whether location data is to be displayed, default false
+//timeEnabled sets whether time filtering is active, default false
+//timeFrom and timeTo set the bounds of the dates of the data displayed, default today
 function App() {
   const [web_state, setState] = useState("info");
   const [render_limit, setlimit] = useState(10);
@@ -83,7 +90,8 @@ function App() {
           <p>Ambient light sensor</p>
         </>
       )}
-
+      {/*analysis is displayed by having the data that is fed into an R script, 
+      hosted on a local network and then displayed using an iframe */}
       {web_state === "analysis" && (
         <>
           <iframe
