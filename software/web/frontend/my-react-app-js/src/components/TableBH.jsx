@@ -5,11 +5,12 @@ import SensorTable from "./SensorTable";
 
 const COLUMNS = [{ key: "lux", label: "Lux (lx)" }];
 
+// renders table via sensor table
 function TableBH() {
   return <SensorTable type="bh1750" columns={COLUMNS} />;
 }
 
-//display the graphs of the read in data
+//display the graphs of the read in data, disclaimer: from the JSON files
 function GraphBH(){
   return (
   <div>
@@ -28,6 +29,7 @@ function GraphBH(){
   </div>);
 }
 
+// displays 2 seperate tables, one with the header and one with the actual data entries
 export default function BH(){
   return (
     <div>
