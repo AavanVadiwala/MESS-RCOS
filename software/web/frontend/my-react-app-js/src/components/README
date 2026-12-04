@@ -17,6 +17,7 @@ TableSGP.jsx
 - Used to display data for air quality, this version is meant to be compatible for JSON files, currently not in use for the final table
 
 # Conclusions
+- Matthew: Overall, I learned how to structure my files to make it more dynamic/optimal, learning how to use one table to render 3 seperate databases instead of having to use one table for each database. Additionally, I learned how to structure API calls and how to parse a JSON file when I was still using them to run tests. I was also able to further my knowledge in React.
 
 # Future Plans
 
