@@ -10,6 +10,7 @@ function SensorTable({ type, columns, limit = 10, intervalMs = 2000, timeFrom = 
   const [error, setError] = useState(null);
   const [sort, setSort] = useState({ key: "recorded_at", dir: "desc" });
 
+  // calls the api in an attempt to fetch the data from the SQL database
   useEffect(() => {
     let cancelled = false;
 
@@ -40,7 +41,9 @@ function SensorTable({ type, columns, limit = 10, intervalMs = 2000, timeFrom = 
       clearInterval(id);
     };
   }, [type, limit, intervalMs, timeFrom, timeTo, loc]);
+  // calls the data again when switching to new table, new render / time render limit set, etc.
 
+  // used to sort rows via name, time, units, etc.
   const sortedRows = useMemo(() => {
     const value = (r) =>
       sort.key === "recorded_at" ? new Date(r.recorded_at).getTime()
@@ -55,6 +58,7 @@ function SensorTable({ type, columns, limit = 10, intervalMs = 2000, timeFrom = 
     });
   }, [rows, sort]);
 
+  // swap between low -> high or high -> low
   function toggleSort(key) {
     setSort((s) =>
       s.key === key
@@ -63,6 +67,7 @@ function SensorTable({ type, columns, limit = 10, intervalMs = 2000, timeFrom = 
     );
   }
 
+  // renders table headers seperately from the entries in the table
   function Header({ sortKey, children }) {
     const active = sort.key === sortKey;
     return (
@@ -76,6 +81,7 @@ function SensorTable({ type, columns, limit = 10, intervalMs = 2000, timeFrom = 
     );
   }
 
+  // render entries
   return (
     <>
       {error && <p className="error">Error: {error}</p>}

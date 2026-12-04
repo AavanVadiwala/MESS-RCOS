@@ -2,17 +2,19 @@ import data from "../../public/dummy_data.json";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import SensorTable from "./SensorTable";
 
+// headers
 const COLUMNS = [
   { key: "temperature", label: "Temperature (C)" },
   { key: "humidity", label: "Humidity (%RH)" },
   { key: "pressure", label: "Pressure (hPa)" },
 ];
 
+// passess headers into sensortable to be rendered as well as chip type
 function TableBME() {
   return <SensorTable type="bme280" columns={COLUMNS} />;
 }
 
-//display the graphs of the read in data
+// DEPRECATED FUNCTION
 function GraphBME(){
   return (
   <div>
@@ -55,6 +57,7 @@ function GraphBME(){
   </div>);
 }
 
+// DEPRECATED FUNCTION
 export default function BME(){
   return (
     <div>
