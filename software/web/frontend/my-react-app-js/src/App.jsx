@@ -3,6 +3,7 @@ import './App.css'
 import TableBME from './components/TableBME';
 import TableSGP from './components/TableSGP';
 import TableBH from './components/TableBH';
+import TableAnomalies from './components/TableAnomalies';
 
 function App() {
 
@@ -15,6 +16,7 @@ function App() {
       <button onClick={() => setState('bme')}>BME280</button>
       <button onClick={() => setState('sgp')}>SGP30</button>
       <button onClick={() => setState('bh')}>BH1750</button>
+      <button onClick={() => setState('anomalies')}>Anomalies</button>
 
 
     </div>
@@ -34,6 +36,12 @@ function App() {
       <>
       <h2>BH1750</h2>
       <TableBH></TableBH>
+      </>
+    )}
+    {web_state === 'anomalies'&&(
+      <>
+      <h2>Anomalies</h2>
+      <TableAnomalies></TableAnomalies>
       </>
     )}
       
