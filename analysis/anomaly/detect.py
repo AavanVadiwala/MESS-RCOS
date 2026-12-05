@@ -14,6 +14,8 @@ MIN_MINUTES = 30
 THRESHOLD = 3.5
 PERSIST = 2
 FLOORS = {"temperature": 0.1, "humidity": 0.5, "pressure": 0.1, "eco2": 10, "tvoc": 5, "lux": 5}
+EVENT_WINDOW = "5min"
+BOARD_BUILDINGS = {}
 
 
 def connect():
@@ -59,7 +61,34 @@ def flag_anomalies(minutes):
     return pd.concat(scored, ignore_index=True)
 
 
+def find_events(scored):
+    flags = scored[scored["flag"]].assign(
+        window=lambda f: f["time"].dt.floor(EVENT_WINDOW),
+        building=lambda f: f["board"].map(BOARD_BUILDINGS),
+    )
+    events = []
+    for (board, window), group in flags.groupby(["board", "window"]):
+        flagged = set(group["channel"])
+        low = set(group.loc[group["score"] < 0, "channel"])
+        if {"temperature", "eco2"} <= low:
+            kind = "open window"
+        elif flagged & {"temperature", "humidity"} and "eco2" not in flagged:
+            kind = "hvac change"
+        elif flagged & {"eco2", "tvoc"}:
+            kind = "occupancy change"
+        else:
+            continue
+        events.append((window, board, kind, ", ".join(sorted(flagged))))
+    for (building, window, channel), group in flags.groupby(["building", "window", "channel"]):
+        size = list(BOARD_BUILDINGS.values()).count(building)
+        if group["board"].nunique() >= max(2, size / 2):
+            events.append((window, building, "building-wide", channel))
+    events = pd.DataFrame(events, columns=["time", "loc", "kind", "channels"]).sort_values(["loc", "kind", "time"])
+    repeat = events.groupby(["loc", "kind"])["time"].diff() == pd.Timedelta(EVENT_WINDOW)
+    return events[~repeat].sort_values("time", ignore_index=True)
+
+
 if __name__ == "__main__":
     with connect() as connection:
         scored = flag_anomalies(minute_medians(load_readings(connection)))
-    print(scored[scored["flag"]])
+    print(find_events(scored))
