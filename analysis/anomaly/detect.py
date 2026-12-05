@@ -32,6 +32,12 @@ def load_readings(connection, hours=2):
     return readings
 
 
+def minute_medians(readings):
+    readings = readings.drop_duplicates()
+    minute = readings["time"].dt.floor("min")
+    return readings.groupby(["board", "channel", minute])["value"].median().reset_index()
+
+
 if __name__ == "__main__":
     with connect() as connection:
-        print(load_readings(connection))
+        print(minute_medians(load_readings(connection)))
