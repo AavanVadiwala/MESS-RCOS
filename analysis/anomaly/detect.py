@@ -1,4 +1,5 @@
 import os
+from time import sleep
 
 import numpy as np
 import pandas as pd
@@ -21,6 +22,7 @@ LIMITS = {"temperature": (-40, 85), "humidity": (0, 100), "pressure": (300, 1100
 ECO2_LIMIT = 1000
 FROZEN_MINUTES = 30
 SILENT = "5min"
+CHECK_EVERY = 60
 
 
 def connect():
@@ -116,8 +118,20 @@ def fixed_checks(minutes, now=None):
     return merge_repeats(events.reset_index().rename(columns={"board": "loc", "channel": "channels"}))
 
 
+def save_events(connection, events):
+    with connection.cursor() as cursor:
+        cursor.executemany(
+            "INSERT INTO anomalies (started_at, loc, kind, channels) VALUES (%s, %s, %s, %s) "
+            "ON CONFLICT DO NOTHING",
+            list(events.itertuples(index=False, name=None)),
+        )
+
+
 if __name__ == "__main__":
-    with connect() as connection:
-        minutes = minute_medians(load_readings(connection))
-    events = pd.concat([find_events(flag_anomalies(minutes)), fixed_checks(minutes)], ignore_index=True)
-    print(events)
+    while True:
+        with connect() as connection:
+            minutes = minute_medians(load_readings(connection))
+            events = pd.concat([find_events(flag_anomalies(minutes)), fixed_checks(minutes)], ignore_index=True)
+            save_events(connection, events)
+        print(f"{pd.Timestamp.now(tz='UTC'):%H:%M:%S} UTC: {len(events)} events in the last 2 hours")
+        sleep(CHECK_EVERY)

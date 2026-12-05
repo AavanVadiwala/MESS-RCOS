@@ -41,6 +41,16 @@ function isValidRow(r, type) {
     && SENSOR_COLUMNS[type].every((c) => typeof r[c] === 'number' && Number.isFinite(r[c]));
 }
 
+app.get('/api/anomalies', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT * FROM anomalies ORDER BY started_at DESC LIMIT 100');
+    res.json(result.rows);
+  } catch (err) {
+    console.error('Error executing query', err.stack);
+    res.status(500).json({ error: 'Error retrieving anomalies' });
+  }
+});
+
 // Usage: /api/bme280?limit=50  -> newest N rows (default 10, max 1000)
 //        /api/bme280?limit=-1  -> every row in bme280_data
 app.get('/api/:type', async (req, res) => {
