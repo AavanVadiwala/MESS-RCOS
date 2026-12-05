@@ -16,6 +16,11 @@ PERSIST = 2
 FLOORS = {"temperature": 0.1, "humidity": 0.5, "pressure": 0.1, "eco2": 10, "tvoc": 5, "lux": 5}
 EVENT_WINDOW = "5min"
 BOARD_BUILDINGS = {}
+LIMITS = {"temperature": (-40, 85), "humidity": (0, 100), "pressure": (300, 1100),
+          "eco2": (400, 60000), "tvoc": (0, 60000), "lux": (0, 54613)}
+ECO2_LIMIT = 1000
+FROZEN_MINUTES = 30
+SILENT = "5min"
 
 
 def connect():
@@ -61,6 +66,12 @@ def flag_anomalies(minutes):
     return pd.concat(scored, ignore_index=True)
 
 
+def merge_repeats(events):
+    events = events.sort_values(["loc", "kind", "time"])
+    repeat = events.groupby(["loc", "kind"])["time"].diff() == pd.Timedelta(EVENT_WINDOW)
+    return events[~repeat].sort_values("time", ignore_index=True)
+
+
 def find_events(scored):
     flags = scored[scored["flag"]].assign(
         window=lambda f: f["time"].dt.floor(EVENT_WINDOW),
@@ -83,12 +94,30 @@ def find_events(scored):
         size = list(BOARD_BUILDINGS.values()).count(building)
         if group["board"].nunique() >= max(2, size / 2):
             events.append((window, building, "building-wide", channel))
-    events = pd.DataFrame(events, columns=["time", "loc", "kind", "channels"]).sort_values(["loc", "kind", "time"])
-    repeat = events.groupby(["loc", "kind"])["time"].diff() == pd.Timedelta(EVENT_WINDOW)
-    return events[~repeat].sort_values("time", ignore_index=True)
+    return merge_repeats(pd.DataFrame(events, columns=["time", "loc", "kind", "channels"]))
+
+
+def fixed_checks(minutes, now=None):
+    now = pd.Timestamp.now(tz="UTC") if now is None else now
+    low = minutes["channel"].map(lambda c: LIMITS[c][0])
+    high = minutes["channel"].map(lambda c: LIMITS[c][1])
+    bme = minutes[minutes["channel"].isin(SENSORS["bme280"])].set_index("time")
+    window = bme.groupby(["board", "channel"])["value"].rolling(f"{FROZEN_MINUTES}min", min_periods=FROZEN_MINUTES)
+    frozen = (window.max() == window.min()).rename("frozen").reset_index()
+    last = minutes.groupby("board", as_index=False)["time"].max()
+    rows = pd.concat([
+        minutes[(minutes["channel"] == "eco2") & (minutes["value"] > ECO2_LIMIT)].assign(kind="poor air quality"),
+        minutes[(minutes["value"] < low) | (minutes["value"] > high)].assign(kind="out of range"),
+        frozen[frozen["frozen"]].assign(kind="frozen reading"),
+        last[last["time"] < now - pd.Timedelta(SILENT)].assign(kind="board silent", channel="all"),
+    ])
+    rows["time"] = rows["time"].dt.floor(EVENT_WINDOW)
+    events = rows.groupby(["time", "board", "kind"])["channel"].agg(lambda c: ", ".join(sorted(set(c))))
+    return merge_repeats(events.reset_index().rename(columns={"board": "loc", "channel": "channels"}))
 
 
 if __name__ == "__main__":
     with connect() as connection:
-        scored = flag_anomalies(minute_medians(load_readings(connection)))
-    print(find_events(scored))
+        minutes = minute_medians(load_readings(connection))
+    events = pd.concat([find_events(flag_anomalies(minutes)), fixed_checks(minutes)], ignore_index=True)
+    print(events)
