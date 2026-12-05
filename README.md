@@ -27,6 +27,11 @@ python -m pip install -r .\analysis\anomaly\requirements.txt
 python .\analysis\anomaly\detect.py
 ```
 
+To test without boards, run `python .\analysis\anomaly\simulate.py` in another terminal. It sends
+two hours of fake readings for one board with an open window, high CO₂ and an HVAC change built in,
+and those should show up on the Anomalies tab within a minute. Only run it once per database, since
+running it again adds overlapping fake data.
+
 If your database was created before this branch, add the new table first by running
 `docker compose exec db psql -U mess -d mess -f /docker-entrypoint-initdb.d/schema.sql`
 from `software/`.
