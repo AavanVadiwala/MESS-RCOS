@@ -20,14 +20,16 @@ with made-up data. It hasn't been run against the real database or live boards, 
 thresholds are starting guesses that need tuning with field tests (opening a window,
 breathing on the SGP30, leaving it running overnight).
 
-To try it, start the Docker stack, then run:
+The detector starts automatically with the Docker stack (`docker compose up` in `software/`) as
+the `detector` service, and `docker compose logs -f detector` shows what it's doing. To run it by
+hand instead, stop that service and run:
 
 ```powershell
 python -m pip install -r .\analysis\anomaly\requirements.txt
 python .\analysis\anomaly\detect.py
 ```
 
-To test without boards, run `python .\analysis\anomaly\simulate.py` in another terminal. It sends
+To test without boards, install the requirements above and run `python .\analysis\anomaly\simulate.py`. It sends
 two hours of fake readings for one board with an open window, high CO₂ and an HVAC change built in,
 and those should show up on the Anomalies tab within a minute. Only run it once per database, since
 running it again adds overlapping fake data.

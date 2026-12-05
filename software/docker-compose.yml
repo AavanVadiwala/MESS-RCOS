@@ -35,5 +35,20 @@ services:
     volumes:
       - ./web/R:/srv/shiny-server:ro
 
+  detector:
+    image: python:3.12-slim
+    restart: unless-stopped
+    env_file: ./web/.env
+    environment:
+      DB_HOST: db
+      PYTHONUNBUFFERED: "1"
+    working_dir: /app
+    volumes:
+      - ../analysis/anomaly:/app:ro
+    command: sh -c "pip install --no-cache-dir -q -r requirements.txt && python detect.py"
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   pgdata:
