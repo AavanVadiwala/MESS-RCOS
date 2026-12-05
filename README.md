@@ -7,6 +7,30 @@ combining its own readings with those from the other boards and streaming them
 over USB to a Windows computer or Raspberry Pi. Each record carries the source
 board's MAC address so measurements can be traced to the device that took them.
 
+## Anomaly detection (MVP, still needs testing)
+
+This branch adds a first version of anomaly detection in [analysis/anomaly/](analysis/anomaly/).
+Every minute, [detect.py](analysis/anomaly/detect.py) looks at the last two hours of readings,
+picks out things like open windows, HVAC changes, occupancy changes, poor air quality and
+sensor problems, and saves them to an `anomalies` table. The dashboard lists them on a new
+Anomalies tab. The [anomaly README](analysis/anomaly/README.md) explains how it works.
+
+This is a minimum viable product and it still needs testing. So far it's only been checked
+with made-up data. It hasn't been run against the real database or live boards, and the
+thresholds are starting guesses that need tuning with field tests (opening a window,
+breathing on the SGP30, leaving it running overnight).
+
+To try it, start the Docker stack, then run:
+
+```powershell
+python -m pip install -r .\analysis\anomaly\requirements.txt
+python .\analysis\anomaly\detect.py
+```
+
+If your database was created before this branch, add the new table first by running
+`docker compose exec db psql -U mess -d mess -f /docker-entrypoint-initdb.d/schema.sql`
+from `software/`.
+
 ## From sensors to dashboard
 
 | Sensor | Measurements |
@@ -37,6 +61,7 @@ port 3000, and R Shiny displays graphs on port 3838.
 | [firmware/](firmware/) | ESP-IDF application, sensor drivers, and mesh transport |
 | [server/](server/) | USB serial collection, SQLite archive, and host setup |
 | [software/](software/) | API, database schema, dashboards, and Compose configuration |
+| [analysis/](analysis/) | Anomaly detection (MVP, still needs testing) |
 | [Schematics/](Schematics/) | Hardware schematics |
 | [docs/](docs/) | Project decisions, milestones, and references |
 

@@ -1,10 +1,13 @@
+// Dashboard tab that lists the anomalies found by analysis/anomaly/detect.py.
 import { useEffect, useState } from "react";
 
+// Polls GET /api/anomalies and shows each event in a table.
 function TableAnomalies({ intervalMs = 10000 }) {
   const [rows, setRows] = useState([]);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    // Fetches the newest anomalies, keeping the error message if the request fails.
     async function load() {
       try {
         const res = await fetch("/api/anomalies");

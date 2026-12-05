@@ -1,3 +1,4 @@
+# Python packages needed to run detect.py.
 numpy
 pandas
 psycopg[binary]

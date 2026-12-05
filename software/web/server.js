@@ -41,6 +41,7 @@ function isValidRow(r, type) {
     && SENSOR_COLUMNS[type].every((c) => typeof r[c] === 'number' && Number.isFinite(r[c]));
 }
 
+// Returns the newest 100 anomalies saved by analysis/anomaly/detect.py.
 app.get('/api/anomalies', async (req, res) => {
   try {
     const result = await pool.query('SELECT * FROM anomalies ORDER BY started_at DESC LIMIT 100');

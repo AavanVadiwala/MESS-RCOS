@@ -1,3 +1,5 @@
+# Find anomalies in MESS sensor readings and save them to the Postgres anomalies table every minute.
+
 import os
 from time import sleep
 
@@ -25,6 +27,7 @@ SILENT = "5min"
 CHECK_EVERY = 60
 
 
+# Open a connection to the MESS database using the same settings as the web server.
 def connect():
     return psycopg.connect(
         host=os.environ.get("DB_HOST", "localhost"),
@@ -35,6 +38,7 @@ def connect():
     )
 
 
+# Return the last few hours of readings from every sensor table as rows of time, board, channel and value.
 def load_readings(connection, hours=2):
     rows = []
     for sensor, columns in SENSORS.items():
@@ -47,12 +51,14 @@ def load_readings(connection, hours=2):
     return readings
 
 
+# Drop duplicate readings and reduce each board and channel to one median value per minute.
 def minute_medians(readings):
     readings = readings.drop_duplicates()
     minute = readings["time"].dt.floor("min")
     return readings.groupby(["board", "channel", minute])["value"].median().reset_index()
 
 
+# Score each minute against the median and MAD of the previous hour and flag scores past the threshold for two minutes.
 def flag_anomalies(minutes):
     scored = []
     for (_, channel), group in minutes.groupby(["board", "channel"]):
@@ -68,12 +74,14 @@ def flag_anomalies(minutes):
     return pd.concat(scored, ignore_index=True)
 
 
+# Keep only the first of back-to-back 5-minute events with the same location and kind.
 def merge_repeats(events):
     events = events.sort_values(["loc", "kind", "time"])
     repeat = events.groupby(["loc", "kind"])["time"].diff() == pd.Timedelta(EVENT_WINDOW)
     return events[~repeat].sort_values("time", ignore_index=True)
 
 
+# Combine flags into open window, HVAC change, occupancy change and building-wide events.
 def find_events(scored):
     flags = scored[scored["flag"]].assign(
         window=lambda f: f["time"].dt.floor(EVENT_WINDOW),
@@ -99,6 +107,7 @@ def find_events(scored):
     return merge_repeats(pd.DataFrame(events, columns=["time", "loc", "kind", "channels"]))
 
 
+# Report high eCO2, out-of-range values, frozen BME280 readings and silent boards as events.
 def fixed_checks(minutes, now=None):
     now = pd.Timestamp.now(tz="UTC") if now is None else now
     low = minutes["channel"].map(lambda c: LIMITS[c][0])
@@ -118,6 +127,7 @@ def fixed_checks(minutes, now=None):
     return merge_repeats(events.reset_index().rename(columns={"board": "loc", "channel": "channels"}))
 
 
+# Insert events into the anomalies table, skipping any that are already saved.
 def save_events(connection, events):
     with connection.cursor() as cursor:
         cursor.executemany(
