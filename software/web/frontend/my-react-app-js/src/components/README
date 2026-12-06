@@ -1,6 +1,6 @@
 # Components 
 
-Contains the code to display the charts and some graphs of the sensor data. 
+This folder contains the code to display the charts and some graphs of the sensor data. 
 
 # Files
 
@@ -32,14 +32,12 @@ TableSGP.jsx
 - currently contains obsolete code that is no longer used
 - used to also display a graph but that function may no longer exist
 
-
-# Conclusions 
-
-
-
 # Next Steps
 
 There are currently 4 jsx files for the 3 seperate sensors and one main. This is a little redundant but does make the code less cluttered. 
 
 There is currently obsolete code in the 3 Table*.jsx files, as these used to also display graphs for the data along with the tables. But now the generation of graphs is through the R script and displayed through an iframe. 
 
+The entirety of the Table*.jsx files appear to be obsolete to SensorTable.jsx, consider deleting Table*.jsx files
+
+Right now the tables only display past and present information, add function to easily display change of the data. For example is the humidity increasing? if so how much?
