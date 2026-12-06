@@ -6,7 +6,7 @@ real hardware.
 
 ## Requirements
 
-- Python 3.10+ (the scripts use `match` statements)
+- Python 3
 - Python packages: `psycopg` and `python-dotenv`
 
   ```powershell

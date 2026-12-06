@@ -7,6 +7,7 @@ This folder contains the code to display the charts and some graphs of the senso
 SensorTable.jsx
 - 
 - Displays sensor data specified by the user, whether that sensor be the BH1750, BME280, or SGP30
+- A more dynamic version of TableBH, TableBME, and TableSGP. To render a table using SensorTable, you need a valid chip name and header names. In sensor table, it will attempt to fetch the data of the chip using the sensor name and header and render it. 
 
 TableBH.jsx
 - 
@@ -14,6 +15,7 @@ TableBH.jsx
 - Displays the lux value, which is the amount visible of light hitting a certain area
 - currently contains obsolete code that is no longer used
 - used to also display a graph but that function may no longer exist
+- this version is meant to be compatible for JSON files, currently not in use for the final table
 
 TableBME.jsx
 - 
@@ -23,6 +25,7 @@ TableBME.jsx
 - displays the pressure reading in hPa, which is the current pressure of air in the room in hectopascals a metric unit equal to 100 pascals
 - currently contains obsolete code that is no longer used
 - used to also display a graph but that function may no longer exist
+- this version is meant to be compatible for JSON files, currently not in use for the final table
 
 TableSGP.jsx
 - 
@@ -31,6 +34,7 @@ TableSGP.jsx
 - displays the tvoc data in ppb which is the measurement of the total voltile organic compounds in the air in parts per billion
 - currently contains obsolete code that is no longer used
 - used to also display a graph but that function may no longer exist
+- this version is meant to be compatible for JSON files, currently not in use for the final table
 
 # Next Steps
 
@@ -41,3 +45,12 @@ There is currently obsolete code in the 3 Table*.jsx files, as these used to als
 The entirety of the Table*.jsx files appear to be obsolete to SensorTable.jsx, consider deleting Table*.jsx files
 
 Right now the tables only display past and present information, add function to easily display change of the data. For example is the humidity increasing? if so how much?
+
+- Add a prediction feature to the app, using enough data, it would attempt to predict the environment in the building in the coming days.
+- Add more detailed statistics, i.e what is the average temperature, mean, median, mode, etc.
+- Add a feature that would give you probabilities of certain things happening based off of the data, i.e what is the probability that the temperature in a certain building is greater than a certain degree at any time
+- Be able to seperate outliers from the data (?), for example, measuring the light of a building and removing any datapoints that may have been caused by human intervention.
+
+# Conclusions
+- Matthew: Overall, I learned how to structure my files to make it more dynamic/optimal, learning how to use one table to render 3 seperate databases instead of having to use one table for each database. Additionally, I learned how to structure API calls and how to parse a JSON file when I was still using them to run tests. I was also able to further my knowledge in React.
+
