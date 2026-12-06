@@ -6,6 +6,7 @@ Contains the code to display the charts and some graphs of the sensor data.
 
 SensorTable.jsx
 - 
+- Displays sensor data specified by the user, whether that sensor be the BH1750, BME280, or SGP30
 
 TableBH.jsx
 - 
@@ -32,5 +33,13 @@ TableSGP.jsx
 - used to also display a graph but that function may no longer exist
 
 
-# Conclusions
+# Conclusions 
+
+
+
+# Next Steps
+
+There are currently 4 jsx files for the 3 seperate sensors and one main. This is a little redundant but does make the code less cluttered. 
+
+There is currently obsolete code in the 3 Table*.jsx files, as these used to also display graphs for the data along with the tables. But now the generation of graphs is through the R script and displayed through an iframe. 
 
