@@ -39,3 +39,11 @@ main.jsx
 - exports the above jsx and css files to be displayed in a broswer
 
 # Next Steps
+
+The info page in the website could use more information, perhaps the specs of the sensors, how MESS works, or the what the other pages do
+
+The individual pages for the sensors is redundant and could be folded into one page
+
+The theme of the website and the theme of the R script in the iframe is inconsistant 
+
+MESS is lacking a logo
