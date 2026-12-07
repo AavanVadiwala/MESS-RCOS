@@ -30,6 +30,26 @@ port 3000, and R Shiny displays graphs on port 3838.
    and node roles and start the server.
 3. Open port 3000 on the server for sensor tables or port 3838 for graphs.
 
+### Raspberry Pi collector setup
+
+Connect the flashed ESP32 boards to the Pi over USB before starting the
+service. The [Pi installer](server/raspberry%20pi/README.md) installs the
+`mess-collector` systemd service and starts the Docker Compose stack. When
+the service starts, it scans USB serial ports, assigns the first detected
+MESS board the `collector` role, and assigns the other detected boards the
+`node` role. It then reads sensor records from the collector's USB port.
+
+## Possible issues
+
+- **Mesh stops delivering readings after an ESP32 restarts.** The mesh
+  requires an online ESP32 configured as its collector (mesh root). If that
+  board is powered off or boots without the collector role, the other nodes
+  have no root to forward readings to. A board with a saved collector role
+  resumes that role when it boots. If the role is missing, connect and power
+  the boards over USB, then run `sudo systemctl restart mess-collector` on
+  the Pi to rediscover the boards and assign their roles. Check the service
+  log with `sudo journalctl -u mess-collector -b -n 60 --no-pager`.
+
 ## Repository layout
 
 | Path | Contents |
