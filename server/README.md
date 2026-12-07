@@ -3,8 +3,39 @@
 The server connects to the collector ESP32 over USB, archives its readings locally,
 and sends measurements to the API in [software](../software/).
 
-For a Raspberry Pi running Raspberry Pi OS or Ubuntu, see the
-[headless boot setup](raspberry%20pi/README.md).
+## Raspberry Pi
+
+The Pi runs the collector as a systemd service, so it starts at boot without a
+login. Use 64-bit Raspberry Pi OS or Ubuntu with Docker Engine and the Docker
+Compose plugin installed. Flash the ESP32 boards with the MESS firmware and
+connect them to the Pi with data-capable USB cables before starting the service.
+From the repository root, install the dependencies and run the installer.
+
+```bash
+sudo apt update
+sudo apt install python3-serial sqlite3
+sudo bash 'server/raspberry pi/install.sh'
+```
+
+The installer enables `mess-collector` and starts the API, PostgreSQL, and
+dashboards through Docker Compose. The collector checks USB serial ports in
+sorted order, assigns the first detected MESS board the `collector` role,
+and assigns the rest the `node` role. It reads from the collector over USB,
+saves records to `/var/lib/mess/readings.sqlite3`, and retries pending uploads
+when the API is available. Open `http://PI_IP:3000` for tables or
+`http://PI_IP:3838` for graphs.
+
+The mesh needs an online ESP32 in the collector role. If that board is off or
+boots without its collector role, readings stop reaching the Pi. With the
+boards powered and connected over USB, rerun discovery and check the log.
+
+```bash
+sudo systemctl restart mess-collector
+sudo journalctl -u mess-collector -b -n 60 --no-pager
+```
+
+See the [headless Raspberry Pi guide](raspberry%20pi/README.md) for installation
+details, archive checks, and backups.
 
 ## Windows
 
@@ -45,8 +76,9 @@ Use `docker compose down` from `software/` to stop the services.
 
 ## Saved data
 
-`server/data/readings.sqlite3` stores the raw serial records, UTC receive times,
-formatted API payloads, and delivery state. Each board MAC gets a stable integer
+The SQLite archive is `server/data/readings.sqlite3` on Windows and
+`/var/lib/mess/readings.sqlite3` on the Pi. It stores raw serial records, UTC
+receive times, formatted API payloads, and delivery state. Each board MAC gets a stable integer
 sensor ID in that database and serves as the API location label. BME280 pressure
 is converted from Pa to hPa. Missing-sensor, warm-up, and error records stay in
 the local archive. The software API accepts complete numeric measurements.
