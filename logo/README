@@ -1,0 +1,51 @@
+# logo
+
+This folder contains the logo for MESS
+
+# Files
+
+mess_v1.jpg
+-
+- logo for MESS
+- the background is a esp32 which is a cornerstone of the project
+- the letters of MESS are interconnected nodes
+- the letters are in the color scheme of Western Digital, the sponser for this project
+
+mess_v2.jpg
+-
+- logo for MESS
+- the letters of MESS are interconnected nodes
+- the letters are in the color scheme of Western Digital, the sponser for this project
+
+mess_v3.jpg
+-
+- logo for MESS
+- the background is a esp32 which is a cornerstone of the project
+- the letters of MESS are interconnected nodes
+- the letters are in the color scheme of Western Digital, the sponser for this project
+- changed the M to fit the other letters
+
+mess_v4.jpg
+-
+- logo for MESS
+- the letters of MESS are interconnected nodes
+- the letters are in the color scheme of Western Digital, the sponser for this project
+- changed the M to fit the other letters
+
+mess_v1-2.kra
+-
+- Krita file, a drawing software simmilar to photoshop
+- contains all the layers of the images
+    - mess_v1.jpg
+    - mess_v2.jpg
+
+mess.kra
+-
+- Krita file, a drawing software simmilar to photoshop
+- contains all the layers of the images
+    - mess_v3.jpg
+    - mess_v4.jpg
+
+# Next Steps
+
+feel free to edit the krita file as you wish to build off of the current logo
