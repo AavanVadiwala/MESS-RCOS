@@ -1,3 +1,5 @@
+// Starts the ESP-WIFI-MESH network and sends sensor readings from nodes to the collector, which prints them over serial.
+
 #include "mess_broadcast.h"
 #include "mess_mesh.h"
 #include "mess_serial_conn.h"
@@ -25,6 +27,7 @@ static atomic_bool connected;
 static bool started;
 static bool collector;
 
+// Loads the saved collector/node role from flash, letting the user change it over serial within 5 seconds.
 static esp_err_t select_role(void)
 {
     nvs_handle_t settings;
@@ -68,6 +71,7 @@ static esp_err_t select_role(void)
     return error;
 }
 
+// Tracks whether this node is currently connected to a mesh parent.
 static void mesh_event(void *arg, esp_event_base_t base, int32_t id, void *data)
 {
     (void)arg;
@@ -78,6 +82,7 @@ static void mesh_event(void *arg, esp_event_base_t base, int32_t id, void *data)
         atomic_store(&connected, false);
 }
 
+// Collector task that receives readings from the mesh and writes valid ones to serial.
 static void collect(void *argument)
 {
     (void)argument;
@@ -100,6 +105,7 @@ static void collect(void *argument)
     }
 }
 
+// Sends one sensor reading to the collector, or prints it directly to serial if this board is the collector.
 esp_err_t mess_broadcast_publish(uint8_t sensor, uint64_t measured_us,
     const char *text, size_t length)
 {
@@ -132,6 +138,7 @@ esp_err_t mess_broadcast_publish(uint8_t sensor, uint64_t measured_us,
     return esp_mesh_send(NULL, &packet, MESH_DATA_P2P, NULL, 0);
 }
 
+// Initializes flash, Wi-Fi and the mesh, picks this board's role and starts the collector task if needed.
 esp_err_t mess_broadcast_start(void)
 {
     if (started) return ESP_ERR_INVALID_STATE;

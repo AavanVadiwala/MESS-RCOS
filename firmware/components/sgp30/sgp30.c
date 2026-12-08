@@ -1,3 +1,4 @@
+// Driver for the SGP30 air quality sensor, reporting eCO2 (ppm) and TVOC (ppb) over I2C.
 
 #include <stdio.h>
 #include "sgp30.h"
@@ -41,6 +42,7 @@ static uint8_t sgp30_crc(const uint8_t *data, int length)
     return crc;
 }
 
+// Sends a 16-bit command to the sensor, MSB first.
 static esp_err_t sgp30_send_command(i2c_master_dev_handle_t sensor_handle,
                                     uint16_t command)
 {
@@ -91,6 +93,7 @@ static esp_err_t sgp30_read_words(i2c_master_dev_handle_t sensor_handle,
     return ESP_OK;
 }
 
+// Registers the SGP30 on the shared I2C bus, verifies it responds and starts its air quality algorithm.
 esp_err_t sgp30_init(void)
 {
     if (sensor_handle) return ESP_OK;
@@ -155,6 +158,7 @@ esp_err_t sgp30_init(void)
     return ESP_OK;
 }
 
+// Requests one measurement and returns eCO2 (ppm) and TVOC (ppb).
 esp_err_t sgp30_read(sensor_reading_t *reading)
 {
     if (!reading) return ESP_ERR_INVALID_ARG;

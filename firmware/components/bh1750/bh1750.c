@@ -1,3 +1,5 @@
+// Driver for the BH1750 ambient light sensor, reporting brightness in lux over I2C.
+
 #include "bh1750.h"
 #include "driver/gpio.h"
 #include "driver/i2c_master.h"
@@ -14,6 +16,7 @@
 static i2c_master_bus_handle_t bus_handle;
 static i2c_master_dev_handle_t sensor_handle;
 
+// Sets up the shared I2C bus (works without it too) and registers the BH1750 on it.
 esp_err_t bh1750_init(void)
 {
     if (sensor_handle) return ESP_OK;
@@ -42,6 +45,7 @@ esp_err_t bh1750_init(void)
     return ESP_OK;
 }
 
+// Triggers one measurement and returns the light level in lux.
 esp_err_t bh1750_read(sensor_reading_t *reading)
 {
     if (!reading) return ESP_ERR_INVALID_ARG;
