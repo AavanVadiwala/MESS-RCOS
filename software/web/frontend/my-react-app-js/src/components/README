@@ -1,0 +1,56 @@
+# Components 
+
+This folder contains the code to display the charts and some graphs of the sensor data. 
+
+# Files
+
+SensorTable.jsx
+- 
+- Displays sensor data specified by the user, whether that sensor be the BH1750, BME280, or SGP30
+- A more dynamic version of TableBH, TableBME, and TableSGP. To render a table using SensorTable, you need a valid chip name and header names. In sensor table, it will attempt to fetch the data of the chip using the sensor name and header and render it. 
+
+TableBH.jsx
+- 
+- Used to display the sensor data according to the BH1750 sensor
+- Displays the lux value, which is the amount visible of light hitting a certain area
+- currently contains obsolete code that is no longer used
+- used to also display a graph but that function may no longer exist
+- this version is meant to be compatible for JSON files, currently not in use for the final table
+
+TableBME.jsx
+- 
+- Used to diplay the information according to the BME280 sensor
+- displays the temperature reading in °C, which is the current tempurature of the room in degrees celcius
+- displays the humidity reading in %, which is the current humidity of the room in percentage
+- displays the pressure reading in hPa, which is the current pressure of air in the room in hectopascals a metric unit equal to 100 pascals
+- currently contains obsolete code that is no longer used
+- used to also display a graph but that function may no longer exist
+- this version is meant to be compatible for JSON files, currently not in use for the final table
+
+TableSGP.jsx
+- 
+- Used to display the sensor data according to the SGP30 sensor
+- displays the evo2 data in ppm which is measurement of the carbon dioxide in the air in parts per million
+- displays the tvoc data in ppb which is the measurement of the total voltile organic compounds in the air in parts per billion
+- currently contains obsolete code that is no longer used
+- used to also display a graph but that function may no longer exist
+- this version is meant to be compatible for JSON files, currently not in use for the final table
+
+# Next Steps
+
+There are currently 4 jsx files for the 3 seperate sensors and one main. This is a little redundant but does make the code less cluttered. 
+
+There is currently obsolete code in the 3 Table*.jsx files, as these used to also display graphs for the data along with the tables. But now the generation of graphs is through the R script and displayed through an iframe. 
+
+The entirety of the Table*.jsx files appear to be obsolete to SensorTable.jsx, consider deleting Table*.jsx files
+
+Right now the tables only display past and present information, add function to easily display change of the data. For example is the humidity increasing? if so how much?
+
+- Add a prediction feature to the app, using enough data, it would attempt to predict the environment in the building in the coming days.
+- Add more detailed statistics, i.e what is the average temperature, mean, median, mode, etc.
+- Add a feature that would give you probabilities of certain things happening based off of the data, i.e what is the probability that the temperature in a certain building is greater than a certain degree at any time
+- Be able to seperate outliers from the data (?), for example, measuring the light of a building and removing any datapoints that may have been caused by human intervention.
+
+# Conclusions
+- Matthew: Overall, I learned how to structure my files to make it more dynamic/optimal, learning how to use one table to render 3 seperate databases instead of having to use one table for each database. Additionally, I learned how to structure API calls and how to parse a JSON file when I was still using them to run tests. I was also able to further my knowledge in React.
+
