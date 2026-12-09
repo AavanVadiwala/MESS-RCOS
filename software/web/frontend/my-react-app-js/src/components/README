@@ -54,3 +54,4 @@ Right now the tables only display past and present information, add function to 
 # Conclusions
 - Matthew: Overall, I learned how to structure my files to make it more dynamic/optimal, learning how to use one table to render 3 seperate databases instead of having to use one table for each database. Additionally, I learned how to structure API calls and how to parse a JSON file when I was still using them to run tests. I was also able to further my knowledge in React.
 
+- Truman: Over the course of the semester I learned how to create a website using html and css, how to create and display tables and graphs using react from parsing a JSON file, and how to implement and use i-frames to display another webpage on a website. I also learned how to use React as a tool to create a website, other than using standard html. Not to mention I learned how to use and collaborate on a project using GIT.
